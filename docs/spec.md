@@ -963,3 +963,10 @@ Run D, normal vs reversed option order (`laya_b` vs `laya_rev`), held-out seeds 
 **Title screen:** full-screen scene with heroes on the left, monsters on the right (idle bob, drifting embers, light flicker, vignette). Buttons Play, Tutorial and How to play. Play slides to the brain selector and Level 1 to 3. The links are unchanged. Animations respect `prefers-reduced-motion`.
 
 **Not checked:** how the pages look on small windows or phones; whether event types other than the five handled ones occur; the sprite facing on the title screen was judged by eye on one screenshot. No human playtest of the new look beyond the author.
+## 35. Kev-0.8B on Level 4 (2026-11-28)
+
+**Question:** how does the trained Kev-0.8B do on the unseen Level 4 map? Laya Run D had been tested there (section 27), Kev had not. No training: the model is `chunk2` of the 2-epoch run (learning rate 2e-5, Run D data, section 25), restored from the private Hugging Face repo `AyanMoeen/squad-kev08-run-k1`. One Kev server on a Kaggle T4, 6 warm-up requests, a 1-seed smoke test, then the full run with `eval.compare` (seeds 0 to 49, 3 hero bots, shuffled starts, same games for every brain). The reading rule was fixed before the run: "clearly better or worse" only when the 95% intervals do not overlap.
+
+**Result (Level 4, 150 games, hero win %, 95% Wilson interval):** Kev-0.8B 2 epochs 43.3 [35.7, 51.3], 0 fallbacks, about 176 ms per decision (1,362 s for 150 games). Scripted on the same games 54.7 [46.7, 62.4], the same as in section 27. Reference from section 27, 33 and 31: Laya Run D 32.0 [25.1, 39.8], Run D second seed 34.7 [27.5, 42.6], Run F 49.3 [41.4, 57.3].
+
+**Reading:** the Kev interval overlaps scripted, both Run D runs and Run F, so Kev is not shown better than scripted and not shown different from Run D on Level 4. The point estimate lies between scripted and Run D. Limits: one run, one seed set, bots only, Kev not trained on Level 4 (training used Levels 1 to 3), only the 2-epoch model was tested. Kev is not playable in the game (the game server knows scripted, random and Laya). Results: private repo `AyanMoeen/squad-kev08-run-k1`, folder `eval_l4/`.
