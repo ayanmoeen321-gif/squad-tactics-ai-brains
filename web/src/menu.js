@@ -13,8 +13,7 @@ root.innerHTML = `
   <div class="sc-embers" id="embers"></div>
   <div class="sc-main">
     <h1 class="sc-title">SQUAD TACTICS</h1>
-    <p class="sc-tag">Lead 3 heroes against a team of monsters that plan together.</p>
-    <p class="sc-legend"><span class="dot hero"></span>Your heroes <span class="dot monster"></span>Monsters</p>
+    <div class="sc-sub"><span class="rule"></span><p>Lead 3 heroes against a team of monsters that plan together.</p><span class="rule"></span></div>
     <div class="sc-views">
       <div class="sc-view" id="v-title">
         <button class="btn big primary" id="b-play">Play</button>
@@ -22,14 +21,17 @@ root.innerHTML = `
         <button class="btn big gold" id="b-how">How to play</button>
       </div>
       <div class="sc-view off-right" id="v-play">
-        <label class="sc-label" for="brain">Monster brain</label>
-        <select id="brain" class="select">
-          <option value="scripted">Scripted (hand-made rules)</option>
-          <option value="random">Random (easy)</option>
-          <option value="laya">Laya (needs a GPU server)</option>
-        </select>
+        <div class="gsel" id="gsel">
+          <input type="hidden" id="brain" value="scripted">
+          <button class="gsel-btn" id="brain-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="gsel-ico"></span>
+            <span class="gsel-text"><small class="gsel-cap">Monster brain</small><span><b class="gsel-name"></b><small class="gsel-desc"></small></span></span>
+            <span class="gsel-caret">&#9662;</span>
+          </button>
+          <ul class="gsel-list" id="brain-list" role="listbox" hidden></ul>
+        </div>
         <div id="levels" class="sc-levels"></div>
-        <button class="btn quiet" id="b-back">Back</button>
+        <button class="btn quiet" id="b-back">&#9664; Back</button>
       </div>
     </div>
   </div>
@@ -76,36 +78,70 @@ const vPlay = document.getElementById('v-play')
 function showPlay(on) {
   vTitle.classList.toggle('off-left', on)
   vPlay.classList.toggle('off-right', !on)
+  if (!on) openList(false)
 }
 document.getElementById('b-play').onclick = () => showPlay(true)
 document.getElementById('b-back').onclick = () => showPlay(false)
 document.getElementById('b-how').onclick = () => openHowTo()
 document.getElementById('b-tut').onclick = () => { location.href = '/?level=0&tutorial=1&brain=scripted' }
 
+// ---- monster brain: game-style dropdown (the value lives in the hidden input #brain) ----
+const BRAINS = [
+  { v: 'scripted', name: 'Scripted', desc: 'Hand-made rules', frame: 101 },
+  { v: 'random', name: 'Random', desc: 'Easy: picks any legal move', frame: 89 },
+  { v: 'laya', name: 'Laya', desc: 'Trained model. Needs a GPU server', frame: 114 },
+]
+const gsel = document.getElementById('gsel')
+const gbtn = document.getElementById('brain-btn')
+const glist = document.getElementById('brain-list')
+const ginput = document.getElementById('brain')
+let gi = 0
+
+BRAINS.forEach((b, i) => {
+  const li = document.createElement('li')
+  li.setAttribute('role', 'option')
+  li.innerHTML = '<span class="gsel-ico">' + sprite(b.frame, 2) + '</span>' +
+    '<span class="gsel-text"><b>' + b.name + '</b><small>' + b.desc + '</small></span><span class="gsel-check">&#10003;</span>'
+  li.onclick = () => { gi = i; paint(); openList(false) }
+  glist.appendChild(li)
+})
+
+function paint() {
+  const b = BRAINS[gi]
+  gbtn.querySelector('.gsel-ico').innerHTML = sprite(b.frame, 2)
+  gbtn.querySelector('.gsel-name').textContent = b.name
+  gbtn.querySelector('.gsel-desc').textContent = b.desc
+  ginput.value = b.v
+  glist.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === gi))
+}
+function openList(on) {
+  glist.hidden = !on
+  gbtn.setAttribute('aria-expanded', String(on))
+}
+gbtn.onclick = () => openList(glist.hidden)
+gbtn.onkeydown = (e) => {
+  if (e.key === 'ArrowDown') { gi = (gi + 1) % BRAINS.length; paint(); e.preventDefault() }
+  else if (e.key === 'ArrowUp') { gi = (gi + BRAINS.length - 1) % BRAINS.length; paint(); e.preventDefault() }
+  else if (e.key === 'Escape') openList(false)
+}
+document.addEventListener('mousedown', (e) => { if (!gsel.contains(e.target)) openList(false) })
+paint()
+
+// ---- level cards ----
 const levels = [
-  { title: 'Level 1: Open room', desc: '5 monsters' },
-  { title: 'Level 2: Split room', desc: '8 monsters' },
-  { title: 'Level 3: Two doors', desc: '10 monsters, hard' },
+  { title: 'Level 1: Open room', total: 5, tag: 'Easy', cls: 'easy', mons: [['monster:G', 3], ['monster:B', 1], ['monster:A', 1]] },
+  { title: 'Level 2: Split room', total: 8, tag: 'Medium', cls: 'medium', mons: [['monster:G', 3], ['monster:B', 2], ['monster:A', 2], ['monster:H', 1]] },
+  { title: 'Level 3: Two doors', total: 10, tag: 'Hard', cls: 'hard', mons: [['monster:G', 4], ['monster:B', 2], ['monster:A', 3], ['monster:H', 1]] },
 ]
 
-function levelButton(title, desc, onClick) {
-  const b = document.createElement('button')
-  b.className = 'level-btn'
-  const t = document.createElement('span')
-  t.className = 'level-title'
-  t.textContent = title
-  const d = document.createElement('span')
-  d.className = 'level-desc'
-  d.textContent = desc
-  b.appendChild(t)
-  b.appendChild(d)
-  b.onclick = onClick
-  document.getElementById('levels').appendChild(b)
-}
-
 levels.forEach((lv, i) => {
-  levelButton(lv.title, lv.desc, () => {
-    const brain = document.getElementById('brain').value
-    location.href = '/?level=' + (i + 1) + '&brain=' + brain
-  })
+  const b = document.createElement('button')
+  b.className = 'lv-card ' + lv.cls
+  b.innerHTML = '<span class="lv-main"><span class="level-title">' + lv.title + '</span>' +
+    '<span class="level-desc">' + lv.total + ' monsters<span class="diff ' + lv.cls + '">' + lv.tag + '</span></span></span>' +
+    '<span class="lv-mons">' + lv.mons.map(([k, n]) => '<span class="mchip">' + sprite(SPRITE[k], 1.5) + '&times;' + n + '</span>').join('') + '</span>'
+  b.onclick = () => {
+    location.href = '/?level=' + (i + 1) + '&brain=' + ginput.value
+  }
+  document.getElementById('levels').appendChild(b)
 })

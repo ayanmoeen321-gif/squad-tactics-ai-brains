@@ -57,8 +57,7 @@ const resultDiv = document.createElement('div')
 resultDiv.style.cssText = 'position:absolute;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:10'
 document.body.appendChild(resultDiv)
 
-function showResult() {
-  if (resultHidden || resultDiv.style.display === 'flex') return
+function placeResult() {
   const cv = document.querySelector('canvas')
   if (!cv) return
   const r = cv.getBoundingClientRect()
@@ -66,6 +65,13 @@ function showResult() {
   resultDiv.style.top = (r.top + window.scrollY) + 'px'
   resultDiv.style.width = r.width + 'px'
   resultDiv.style.height = r.height + 'px'
+}
+
+function showResult() {
+  if (resultHidden || resultDiv.style.display === 'flex') return
+  const cv = document.querySelector('canvas')
+  if (!cv) return
+  placeResult()
   const win = S.result === 'win'
   const alive = S.units.filter((u) => u.side === 'hero' && u.alive)
   const left = S.units.filter((u) => u.side === 'monster' && u.alive)
@@ -167,51 +173,111 @@ function renderLog() {
   logDiv.innerHTML = h
 }
 
-function button(label, fn, cls) {
+function button(label, fn, cls, parent) {
   const b = document.createElement('button')
   b.textContent = label
   b.className = 'btn' + (cls ? ' ' + cls : '')
   b.onclick = fn
-  bar.appendChild(b)
+  ;(parent || bar).appendChild(b)
+  return b
 }
 
-button('Wait', () => selected && act('/wait', { hero: selected }))
-button('Undo move', () => selected && act('/undo', { hero: selected }))
-button('Skill', () => {
+// small "are you sure" pop-up (same look as the How to play pop-up)
+function confirmBox(text, yesLabel, onYes) {
+  const el = document.createElement('div')
+  el.className = 'modal'
+  el.innerHTML = '<div class="modal-box confirm" role="dialog"><div class="confirm-text"></div><div class="confirm-btns"></div></div>'
+  el.querySelector('.confirm-text').textContent = text
+  const btns = el.querySelector('.confirm-btns')
+  const close = () => { document.removeEventListener('keydown', onKey); el.classList.remove('show'); setTimeout(() => el.remove(), 160) }
+  const onKey = (e) => { if (e.key === 'Escape') close() }
+  button('Keep playing', close, 'quiet', btns)
+  button(yesLabel, () => { close(); onYes() }, 'primary', btns)
+  el.addEventListener('mousedown', (e) => { if (e.target === el) close() })
+  document.addEventListener('keydown', onKey)
+  document.body.appendChild(el)
+  requestAnimationFrame(() => el.classList.add('show'))
+}
+
+// Menu and Restart ask first while a game is running
+function leave(fn, text, yes) {
+  if (!S || S.result) return fn()
+  confirmBox(text, yes, fn)
+}
+
+const SKILL_NAME = { tank: 'Taunt', archer: 'Piercing Shot', healer: 'Heal' }
+
+// buttons under the board: what you do this turn
+const btnWait = button('Wait', () => selected && act('/wait', { hero: selected }))
+const btnUndo = button('Undo move', () => selected && act('/undo', { hero: selected }))
+const btnSkill = button('Skill', () => {
   if (!selected) return
   if (selected === 'tank') act('/taunt', { hero: 'tank' })
   else if (selected === 'archer') { mode = 'shot'; msg.textContent = 'Piercing Shot: click a direction' }
   else if (selected === 'healer' && S.heroes.healer.can_heal.length === 0) { msg.textContent = 'No hurt hero in range to heal.' }
   else if (selected === 'healer') { mode = 'heal'; msg.textContent = 'Heal: click a hurt hero' }
 })
-button('End turn', () => { selected = null; act('/end_turn') }, 'primary')
-button('Menu', () => { location.href = '/' }, 'quiet')
-button('Restart', () => { selected = null; act('/new', { level, seed, brain }) }, 'quiet')
-button('Arrows', () => { showArrows = !showArrows; redraw() }, 'quiet')
-button('How to play', () => openHowTo(), 'gold')
+const btnEnd = button('End turn', () => { selected = null; act('/end_turn') }, 'primary big-end')
+
+// grey out buttons that cannot be used now, and refresh the round pill and the unit card
+function updateUi() {
+  roundPill.textContent = 'Round ' + Math.min(S.round, 30) + ' / 30'
+  const over = !!S.result
+  const info = selected ? S.heroes[selected] : null
+  const u = selected ? S.units.find((v) => v.id === selected) : null
+  const acted = !!(info && info.acted === true)
+  btnWait.disabled = over || !info || acted
+  btnUndo.disabled = over || !info || acted || info.moved === false
+  let off = over || !info || acted
+  let label = 'Skill'
+  if (info) {
+    label = SKILL_NAME[selected] || 'Skill'
+    if (u && u.cooldown > 0) { label += ' (' + u.cooldown + ')'; off = true }
+    else if (selected === 'healer' && info.can_heal && info.can_heal.length === 0) off = true
+  }
+  btnSkill.textContent = label
+  btnSkill.disabled = off
+  btnEnd.disabled = over
+  refreshCard()
+}
 
 const card = document.createElement('div')
 card.className = 'panel card'
-card.textContent = 'Hover a unit to see its stats.'
+let hoverUid = null
+const HINT = '<div class="uc-hint">Hover a unit to see its stats.<br>Click a hero to select it.</div>'
+
+function cardHtml(u) {
+  const role = ROLE[u.side + ':' + u.label[0]] || ''
+  const ratio = Math.max(0, Math.min(1, u.hp / u.max_hp))
+  const hpCls = ratio > 0.5 ? 'ok' : (ratio > 0.25 ? 'mid' : 'low')
+  let h = '<div class="ucard ' + u.side + '"><div class="uc-top">' + unitIcon(u.side, u.label, 3) +
+    '<div><div class="uc-name nm ' + u.side + '">' + u.label + '<span class="uc-side">' + u.side + '</span></div>' +
+    (role ? '<div class="uc-role">' + role + '</div>' : '') + '</div></div>' +
+    '<div class="uc-hp"><b>HP ' + u.hp + '/' + u.max_hp + '</b><div class="hpbar"><i class="' + hpCls + '" style="width:' + Math.round(ratio * 100) + '%"></i></div></div>' +
+    '<div class="uc-stats"><span class="chip">Move <b>' + u.move + '</b></span><span class="chip">Range <b>' + u.range + '</b></span><span class="chip">Damage <b>' + u.damage + '</b></span></div>'
+  if (u.skill) h += '<div class="uc-line"><b>Skill:</b> ' + u.skill + (u.cooldown > 0 ? ' (ready in ' + u.cooldown + ' rounds)' : ' (ready)') + '</div>'
+  const p = S.plans.find((q) => q.monster === u.id)
+  if (p) {
+    const tg = p.target ? S.units.find((v) => v.id === p.target) : null
+    const stay = p.dest[0] === u.pos[0] && p.dest[1] === u.pos[1]
+    h += '<div class="uc-line"><b>Plan:</b> ' + p.kind + (tg ? ' ' + tg.label : '') + (stay ? ' (stays where it is)' : ' (moves to the marked square)') + '</div>'
+  }
+  return h + '</div>'
+}
+
+// shows the hovered unit, else the selected hero, else a hint
+function refreshCard() {
+  const id = hoverUid || selected
+  const u = id && S ? S.units.find((v) => v.id === id && v.alive) : null
+  card.innerHTML = u ? cardHtml(u) : HINT
+}
 
 function onHover(x, y) {
   if (!S) return
   const u = unitAt(Math.floor(y / CELL), Math.floor(x / CELL))
   const hid = u && u.side === 'monster' ? u.id : null
-  if (hid !== hoverId) { hoverId = hid; redraw() }
-  if (!u) { card.textContent = 'Hover a unit to see its stats.'; return }
-  const role = ROLE[u.side + ':' + u.label[0]]
-  const lines = ['<b>' + u.label + '</b> (' + u.side + ')',
-    'HP ' + u.hp + '/' + u.max_hp + ' | Move ' + u.move + ' | Range ' + u.range + ' | Damage ' + u.damage]
-  if (role) lines.splice(1, 0, '<i>' + role + '</i>')
-  if (u.skill) lines.push('Skill: ' + u.skill + (u.cooldown > 0 ? ' (ready in ' + u.cooldown + ' rounds)' : ' (ready)'))
-  const p = S.plans.find((q) => q.monster === u.id)
-  if (p) {
-    const tg = p.target ? S.units.find((v) => v.id === p.target) : null
-    const stay = p.dest[0] === u.pos[0] && p.dest[1] === u.pos[1]
-    lines.push('Plan: ' + p.kind + (tg ? ' ' + tg.label : '') + (stay ? ' (stays where it is)' : ' (moves to the marked square)'))
-  }
-  card.innerHTML = lines.join('<br>')
+  hoverUid = u ? u.id : null
+  if (hid !== hoverId) { hoverId = hid; redraw() } else refreshCard()
 }
 
 function unitAt(r, c) {
@@ -244,6 +310,7 @@ function onClick(x, y) {
     return act('/move', { hero: selected, to: [r, c] })
   }
   selected = null
+  msg.textContent = ''
   redraw()
 }
 
@@ -283,6 +350,7 @@ function redraw() {
   if (S && !S.result) { resultDiv.style.display = 'none'; resultHidden = false }
   if (!scene || !S) return
   updateTut()
+  updateUi()
   scene.children.removeAll(true)
   const gt = scene.add.graphics()
   const hh = (r, c, k) => { const v = Math.sin(r * 12.9898 + c * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v) }
@@ -406,7 +474,7 @@ function redraw() {
   if (S.result) {
     msg.textContent = S.result === 'win' ? 'YOU WIN!' : 'You lost.'; showResult()
   } else if (!msg.textContent) {
-    msg.textContent = 'Round ' + S.round + (selected ? ' - ' + selected : ' - click a hero')
+    msg.textContent = selected ? ((S.units.find((v) => v.id === selected) || {}).label || 'Hero') + ' selected. Move, then attack or use the skill.' : 'Click a hero to start your turn.'
   }
 }
 
@@ -432,26 +500,35 @@ new Phaser.Game({
   height: 12 * CELL,
   backgroundColor: '#12161f',
   parent: 'app',
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: Board,
 })
-const title = document.createElement('div')
-title.className = 'title'
-title.textContent = 'Squad Tactics'
-const goal = document.createElement('div')
-goal.className = 'goal'
-goal.textContent = 'Goal: kill all monsters (red squares) before your heroes (blue circles) die. You have 30 rounds.'
+const LEVEL_NAMES = { 0: 'Tutorial', 1: 'Level 1: Open room', 2: 'Level 2: Split room', 3: 'Level 3: Two doors', 4: 'Level 4: Test map' }
 
-const help = document.createElement('div')
-help.className = 'help'
-help.innerHTML =
-  '<b>How to play:</b> 1) Click a hero. 2) Click a light-blue tile to move. ' +
-  '3) Click a monster with a yellow outline to attack it (or use Skill). ' +
-  '4) Press End turn.<br>' +
-  '<b>Danger:</b> a red number on a hero is the damage planned against it. Red-outlined monsters will attack. ' +
-  'A faint square is where a monster will walk (same color as its outline). Hover a monster, or press Arrows, to see its arrow. The monsters act AFTER you press End turn, so use your ' +
-  'turn to block, kill or avoid them.<br>' +
-  '<b>Skills:</b> Tank = Taunt (nearby monsters attack the Tank). Archer = Piercing Shot ' +
-  '(hits a whole line). Healer = Heal (+5 HP to another hero).'
+const hud = document.createElement('div')
+hud.className = 'hud'
+hud.innerHTML = '<div class="hud-row"><div class="hud-level"></div><div class="hud-btns"></div></div>' +
+  '<div class="hud-row hud-sub"><div class="hud-goal">Goal: kill all monsters before your heroes die. You have 30 rounds.</div>' +
+  '<div class="legend-mini">' + unitIcon('hero', 'Tank', 1) + '<span>Heroes</span>' + unitIcon('monster', 'Goblin', 1) + '<span>Monsters</span></div></div>'
+hud.querySelector('.hud-level').textContent = LEVEL_NAMES[level] || ('Level ' + level)
+const hudBtns = hud.querySelector('.hud-btns')
+button('Menu', () => leave(() => { location.href = '/' }, 'Leave this game? Your progress will be lost.', 'Leave'), 'quiet small', hudBtns)
+button('Restart', () => leave(() => { selected = null; act('/new', { level, seed, brain }) }, 'Restart this level? Your progress will be lost.', 'Restart'), 'quiet small', hudBtns)
+button('How to play', () => openHowTo(), 'gold small', hudBtns)
+
+const roundPill = document.createElement('span')
+roundPill.className = 'round-pill'
+roundPill.textContent = 'Round 1 / 30'
+const sw = document.createElement('label')
+sw.className = 'switch'
+sw.title = 'Show the planned path of every monster'
+sw.innerHTML = '<input type="checkbox"><span class="track"></span><span class="sw-text">Arrows</span>'
+sw.querySelector('input').onchange = (e) => { showArrows = e.target.checked; redraw() }
+const statusRow = document.createElement('div')
+statusRow.className = 'statusrow'
+statusRow.appendChild(roundPill)
+statusRow.appendChild(msg)
+statusRow.appendChild(sw)
 
 const layout = document.createElement('div')
 layout.className = 'layout'
@@ -460,14 +537,14 @@ boardCol.className = 'board-col'
 const sideCol = document.createElement('div')
 sideCol.className = 'side'
 document.body.insertBefore(layout, document.body.firstChild)
-boardCol.appendChild(title)
-boardCol.appendChild(goal)
 boardCol.appendChild(document.getElementById('app'))
-boardCol.appendChild(msg)
-boardCol.appendChild(bar)
+sideCol.appendChild(hud)
 sideCol.appendChild(brainDiv)
 sideCol.appendChild(tutDiv)
 sideCol.appendChild(card)
 sideCol.appendChild(logDiv)
+sideCol.appendChild(statusRow)
+sideCol.appendChild(bar)
 layout.appendChild(boardCol)
 layout.appendChild(sideCol)
+window.addEventListener('resize', () => setTimeout(() => { if (resultDiv.style.display === 'flex') placeResult() }, 150))
