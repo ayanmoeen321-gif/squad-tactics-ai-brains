@@ -58,6 +58,7 @@ Held-out games: seeds 0 to 49, 3 hero bots, shuffled starts, 150 games per level
 - Level 3 is very hard against the strongest brains (teacher: 3.3% hero wins). It is beatable by a human against the default scripted brain (the author won one of two games, in round 21, using a doorway the monsters held). Balancing was not done.
 - Laya plays live only through a GPU server (about 4 to 7 s per decision on a laptop CPU). The default game uses the scripted brain.
 - Not tested: a new monster type, text longer than the 400-token budget, human players against the trained models. No playtest with other people was done; the only human evidence is the author's two games on Level 3.
+- Not run: Kev on Level 4. Kev and the other trained models were compared with headless games only. The game itself offers scripted, random and Laya (Laya needs a GPU server); Kev is not playable in the game.
 - Telegraphed enemy plans are not new (Into the Breach); System 1 benchmarks exist. This project does not claim to be the first.
 
 ## 6. Not done
