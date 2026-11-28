@@ -10,7 +10,7 @@ A turn-based tactics game that runs in your browser. The monsters don't just run
 
 ## 🎮 How a round works
 
-1. **The monsters plan.** Red badges show how much damage each hero is about to take, monsters that will attack get a red outline, and every monster that will move has a matching colored square where it will end up. Hover a monster to see its arrow, or press **Arrows** to see them all.
+1. **The monsters plan.** Red badges show how much damage each hero is about to take, monsters that will attack get a red outline, and every monster that will move has a matching colored square where it will end up. Hover a monster to see its arrow, or turn on the **Arrows** switch to see them all.
 2. **You move.** Each hero gets one move and one action. You can undo a move until the hero acts.
 3. **You press End turn.** The monsters' plans play out, and a new round starts.
 
