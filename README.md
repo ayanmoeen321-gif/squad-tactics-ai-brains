@@ -4,7 +4,9 @@
 
 A turn-based tactics game that runs in your browser. The monsters don't just run at you one by one: each monster looks at what the monsters before it decided, and picks a move that fits the team. Before you act, the board shows what each monster plans to do and how much damage your heroes are about to take.
 
-<!-- Add screenshots later: docs/images/menu.png and docs/images/game.png -->
+![Title screen](docs/images/menu.png)
+
+![A Level 2 game: the board, the monsters' plans and the battle log](docs/images/game.png)
 
 ## 🎮 How a round works
 
@@ -76,9 +78,9 @@ Results so far, on held-out test games against scripted hero bots (hero win rate
 | 2 | 80.7% | 59.3% | 57.3% |
 | 3 | 24.7% | 13.3% | 3.3% |
 
-These are test games with bots, not human players, and one training run each. The **Laya** menu option plays the monsters live through a separate Laya server: set `LAYA_URL` (and optionally `LAYA_MODEL` and `LAYA_TIMEOUT`) before `python run.py`. The trained checkpoints are not in this repo, so you need your own. On a laptop CPU Laya takes about 4 to 7 seconds per decision, too slow for the 3 second limit, so it needs a GPU server (about 30 ms on a T4). The default game needs none of this.
+These are test games with bots, not human players. Level 3 changes a lot between training runs (a second run of the same training scored 64.0% on Level 2 and 4.0% on Level 3), so small Level 3 differences mean little. All tables with confidence intervals are in docs/report.md. The **Laya** menu option plays the monsters live through a separate Laya server: set `LAYA_URL` (and optionally `LAYA_MODEL` and `LAYA_TIMEOUT`) before `python run.py`. The trained checkpoints are not in this repo, so you need your own. On a laptop CPU Laya takes about 4 to 7 seconds per decision, too slow for the 3 second limit, so it needs a GPU server (about 30 ms on a T4). The default game needs none of this.
 
-**Kev** is a second open System 1 model we also tested, in a big version (4 billion parameters) and a small one (0.8 billion). Without any training on this game, Kev-4B scored 96.7% on Level 2 and 34.0% on Level 3, and Kev-0.8B scored 88.7% and 58.7%. After training, Kev-0.8B scored 76.7% and 7.3% (4 epochs). Kev is much slower than Laya (about 0.2 to 1 second per decision on a T4, against about 0.03), so it does not suit the live game. More Kev runs and a blind human playtest are still to do.
+**Kev** is a second open System 1 model we also tested, in a big version (4 billion parameters) and a small one (0.8 billion). Without any training on this game, Kev-4B scored 96.7% on Level 2 and 34.0% on Level 3, and Kev-0.8B scored 88.7% and 58.7%. After training, Kev-0.8B scored 76.7% and 7.3% (4 epochs). Kev is much slower than Laya (about 0.2 to 1 second per decision on a T4, against about 0.03), so it does not suit the live game. Kev is not playable in the game. No blind human playtest was done.
 
 ## 🧪 Run the tests
 
@@ -103,4 +105,6 @@ All the rules live in Python. The browser only draws the board and sends your cl
 
 ## 📜 Status
 
-Work in progress. The full plan, decisions and results are in [docs/spec.md](docs/spec.md).
+Course project. The full plan, decisions and results are in [docs/spec.md](docs/spec.md). The report is docs/report.pdf (source: docs/report.md).
+
+Unit sprites: Tiny Dungeon by Kenney (CC0), kenney.nl
