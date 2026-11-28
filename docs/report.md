@@ -36,7 +36,7 @@ Held-out games: seeds 0 to 49, 3 hero bots, shuffled starts, 150 games per level
 
 ![Level 3 results](images/chart_level3.png)
 
-**Level 4 (a new map, same monsters, never seen in training)**, Run D: 32.0 [25.1, 39.8]; Run F: 49.3 [41.4, 57.3]; Run D second seed: 34.7 [27.5, 42.6]; lookahead2 20.0 [14.4, 27.1]; scripted 54.7 [46.7, 62.4]; always attack 55.3 [47.3, 63.1]; random 98.7 [95.3, 99.6].
+**Level 4 (a new map, same monsters, never seen in training)**, Run D: 32.0 [25.1, 39.8]; Run F: 49.3 [41.4, 57.3]; Run D second seed: 34.7 [27.5, 42.6]; Kev-0.8B (2 epochs): 43.3 [35.7, 51.3]; lookahead2 20.0 [14.4, 27.1]; scripted 54.7 [46.7, 62.4]; always attack 55.3 [47.3, 63.1]; random 98.7 [95.3, 99.6]. Kev (one run, 0 fallbacks, about 176 ms per decision) is not shown different from scripted or from Run D: the intervals overlap in both cases. The chart below does not include Kev.
 
 ![Level 4 results](images/chart_level4.png)
 
@@ -58,7 +58,7 @@ Held-out games: seeds 0 to 49, 3 hero bots, shuffled starts, 150 games per level
 - Level 3 is very hard against the strongest brains (teacher: 3.3% hero wins). It is beatable by a human against the default scripted brain (the author won one of two games, in round 21, using a doorway the monsters held). Balancing was not done.
 - Laya plays live only through a GPU server (about 4 to 7 s per decision on a laptop CPU). The default game uses the scripted brain.
 - Not tested: a new monster type, text longer than the 400-token budget, human players against the trained models. No playtest with other people was done; the only human evidence is the author's two games on Level 3.
-- Not run: Kev on Level 4. Kev and the other trained models were compared with headless games only. The game itself offers scripted, random and Laya (Laya needs a GPU server); Kev is not playable in the game.
+- Kev was tested on Level 4 once (one run, one seed set, only the 2-epoch model, no second Kev training seed). Kev and the other trained models were compared with headless games only. The game itself offers scripted, random and Laya (Laya needs a GPU server); Kev is not playable in the game.
 - Telegraphed enemy plans are not new (Into the Breach); System 1 benchmarks exist. This project does not claim to be the first.
 
 ## 6. Not done
