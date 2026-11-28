@@ -1,4 +1,4 @@
-import{i as e,n as t,r as n}from"./howto-BEGFe60y.js";var r=!0,i=!1,a=document.getElementById(`app`);a.className=`scene`,a.innerHTML=`
+import{i as e,n as t,r as n}from"./howto-CgqI21UQ.js";var r=!0,i=!1,a=document.getElementById(`app`);a.className=`scene`,a.innerHTML=`
   <div class="sc-floor"></div>
   <div class="sc-glow"></div>
   <div class="sc-embers" id="embers"></div>
