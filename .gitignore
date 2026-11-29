@@ -13,3 +13,6 @@ node_modules/
 models/
 checkpoints/
 dist/
+models/
+
+.venv-laya/

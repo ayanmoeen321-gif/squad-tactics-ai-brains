@@ -108,3 +108,29 @@ All the rules live in Python. The browser only draws the board and sends your cl
 Course project. The full plan, decisions and results are in [docs/spec.md](docs/spec.md). The report is docs/report.pdf (source: docs/report.md).
 
 Unit sprites: Tiny Dungeon by Kenney (CC0), kenney.nl
+
+## Run the Laya brain (optional)
+
+The game works without this. The Laya brain is the trained model that plays the monsters. It runs as a separate
+server. The model is Run D, public on Hugging Face: https://huggingface.co/AyanMoeen/squad-laya-run-d (about 840 MB).
+It is a fine-tuned copy of Laya (Apache 2.0, https://huggingface.co/convaiinnovations/laya), changed by us.
+
+Use a second virtual environment for the Laya server (PowerShell):
+
+    python -m venv .venv-laya
+    .venv-laya\Scripts\activate
+    pip install "laya[serve]" uvicorn fastapi huggingface_hub
+    python -c "from huggingface_hub import snapshot_download; snapshot_download('AyanMoeen/squad-laya-run-d', local_dir='models/run_d')"
+    $env:LAYA_EXTRA_MODELS = '{"squad": "' + (Resolve-Path models/run_d).Path.Replace('\','/') + '"}'
+    $env:LAYA_MODELS = "squad"; $env:LAYA_DEFAULT_MODEL = "squad"
+    $env:LAYA_DEVICE = "cpu"; $env:LAYA_HOST = "127.0.0.1"; $env:LAYA_PORT = "8100"
+    laya-serve
+
+Use `LAYA_DEVICE = "cuda"` if you have an NVIDIA GPU. Then, in a second terminal in the game folder (normal
+environment):
+
+    $env:LAYA_TIMEOUT = "20"
+    python run.py
+
+Open the game and pick Laya in the menu. On a CPU, Laya takes about 4 to 7 seconds per decision, so the 20 second
+timeout is needed (the default is 3 seconds). With a GPU, about 30 ms. The `models/` folder is not part of the repo.
