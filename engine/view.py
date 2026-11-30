@@ -3,6 +3,9 @@ from engine.movement import has_line_of_sight, manhattan, walk_distances
 from engine.options import HERO_ORDER, _can_hit_from, _reachable
 from engine.state import MAX_ROUNDS
 
+# True only for the Laya-without-earlier-plans test (eval/laya_noplans.py). The game always uses False.
+HIDE_PLANS = False
+
 ROLE = {"goblin": "fast, weak melee", "brute": "tough melee blocker",
         "archer": "fragile ranged", "healer": "support healer"}
 LEGEND = ("straight = tiles in a line, ignoring walls. "
@@ -27,7 +30,7 @@ def _option_text(state, o, plans):
     if kind == "attack":
         hero = state.units[target]
         cover = ", on cover" if state.grid.tile(*hero.pos) == "C" else ""
-        also = [state.units[p["monster"]].label for p in plans
+        also = [] if HIDE_PLANS else [state.units[p["monster"]].label for p in plans
                 if p["kind"] == "attack" and p["target"] == target]
         tail = f" {', '.join(also)} also attacking." if also else ""
         return f"hit the {hero.label} (HP {_hp(hero)}{cover}).{tail}"
@@ -87,7 +90,7 @@ def build_monster_view(state, monster, options, plans):
             f"skill {'ready' if skill_ready(h) else 'not ready'}")
     thr = threats_at(state, monster.pos)
     lines.append("Heroes that can hit you here next turn: " + (", ".join(thr) if thr else "none") + ".")
-    if plans:
+    if plans and not HIDE_PLANS:
         lines.append("Earlier plans this round:")
         for p in plans:
             u = state.units[p["monster"]]

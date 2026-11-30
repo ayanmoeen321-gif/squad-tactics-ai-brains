@@ -53,6 +53,36 @@ Held-out games: seeds 0 to 49, 3 hero bots, shuffled starts, 150 games per level
 8. DAgger (Run F: Run D data plus 8,540 rows labelled by the teacher on Laya's own games) missed all three pass lines that were fixed before the run. Level 3: 10.0 [6.2, 15.8] (needed 7.0 or lower). Level 2: 70.0 [62.2, 76.8] (needed 64.3 or lower). Level 4: 49.3 [41.4, 57.3] (needed 37.0 or lower). Level 4, the map not in the training data, is about 15 to 17 points worse than both Run D runs (finding 9): clearly worse than the first (intervals do not overlap), and the intervals touch the second one. Levels 2 and 3 are not shown to differ. Run D stays the reference model. One run, one seed set.
 9. Training seed matters. Run D was trained again with the same data and settings and different training seeds. Level 2: 64.0 [56.1, 71.2] (first run 59.3 [51.3, 66.9]) and Level 4: 34.7 [27.5, 42.6] (first run 32.0 [25.1, 39.8]) were reproduced inside the first run interval. Level 3: 4.0 [1.8, 8.5] against 13.3 [8.8, 19.7]: the intervals do not overlap, so the same recipe gave clearly different Level 3 results (the second run is close to the teacher, 3.3). So Level 3 differences of a few points between single runs (Laya-B to Run F: 8.7 to 13.3) are inside training noise, and the Level 3 miss of Run F says little. The main finding (the extra text line moves Level 2 from 85.3% to about 60 to 64%) held in both runs.
 
+10. Teamwork. Run D and the teacher focus their attacks much more than scripted on Levels 3 and 4: focus fire in 63.0% [61.1, 64.9] of monster rounds for Run D on Level 3 (teacher 66.8 [64.4, 69.2], scripted 40.2 [37.2, 43.4]) and 45.7% [43.3, 48.2] on Level 4 (teacher 50.8 [48.2, 53.5], scripted 32.3 [29.6, 35.1]). On Level 2 Run D is at 36.5% [34.7, 38.4] against scripted 25.9% [23.0, 28.8]. Run D and the teacher are not shown different in focus fire on any of the three levels (the intervals overlap or touch). Attacks from two sides are rare on Level 2 (0.1 to 0.8%) and common on Level 3 for the teacher and Run D (23.2 and 23.0 against 5.3 for scripted). Run D protects less than the teacher on Level 2 (23.8 [21.9, 25.6] against 30.4 [28.5, 32.1]). Payoff check: for every brain and level, games with more focus fire ended with fewer hero hit points left (correlation -0.17 to -0.57; with 150 games, values beyond -0.16 are different from zero). This shows that the two move together, not that focus fire causes the win: a game the monsters are winning also has more focus fire. The rates count what happened after the plans ran, against hero bots. There was no human playtest, so whether the monsters felt like a team to a player was not measured.
+
+Teamwork, % of monster rounds (focus fire / attacks from two sides / protecting), 150 games per level. Intervals are in docs/spec.md, section 36.
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| scripted | 25.9 / 0.3 / 35.5 | 40.2 / 5.3 / 30.4 | 32.3 / 2.9 / 29.9 |
+| always attack | 28.4 / 0.8 / 35.1 | 35.3 / 4.4 / 28.5 | 38.4 / 4.5 / 38.2 |
+| lookahead2 (teacher) | 34.5 / 0.1 / 30.4 | 66.8 / 23.2 / 17.5 | 50.8 / 10.2 / 29.3 |
+| Laya Run D | 36.5 / 0.1 / 23.8 | 63.0 / 23.0 / 13.1 | 45.7 / 7.9 / 30.5 |
+
+**11. Does team planning help? (tested with 600 games per level, seeds 0 to 199)**
+
+We ran with and without the team information. "Different" below means the 95% intervals do not overlap. Hero win % is for the heroes, so lower means stronger monsters.
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| Teacher (lookahead2), sees earlier plans | 55.3 [51.3, 59.3] | 3.5 [2.3, 5.3] | 22.7 [19.5, 26.2] |
+| Teacher without earlier plans | 85.8 [82.8, 88.4] | 9.7 [7.6, 12.3] | 27.2 [23.8, 30.9] |
+| Scripted, reads plans | 75.2 [71.6, 78.5] | 31.0 [27.4, 34.8] | 56.2 [52.2, 60.1] |
+| Scripted, ignores plans | 79.3 [75.9, 82.4] | 31.2 [27.6, 35.0] | 54.0 [50.0, 57.9] |
+
+- The strongest brain (the teacher) is clearly weaker without its teammates' plans on Levels 2 and 3. On Level 4 the direction is the same but not shown different. Its focus fire is clearly lower on all three levels (Level 3: 67.2% to 57.0%) and attacks from two sides are clearly lower on Level 3 (25.1% to 19.3%).
+- The hand-made scripted brain is not shown different with or without plans on any level.
+- The engine's overkill block (removes an attack when earlier plans already kill that hero): not shown to help scripted; it clearly hurt always attack on Level 3 (32.8% with the block, 22.0% without; lower is stronger monsters). In 31.9% to 52.6% of the blocked cases the hero was still alive after the plans ran, because plans are shown first and the heroes act before they run.
+- Random has the highest protecting rate (56.5% to 63.4%), so protecting rate alone is not a good teamwork measure. Random focus fire is 14.9% to 21.6%.
+- Across seven trained models (Laya Runs D seed 2 and F, Kev variants) the team rates look like the teacher's, but they do not rank the models: Spearman between focus fire and hero win % among trained models is +0.61 (Level 3) and +0.58 (Level 2), not shown different from zero (|rho| must pass about 0.79). The rates separate "no team behaviour" from "team behaviour"; they do not explain why one trained model beats another.
+- Limits: the engine still removes overkill options before the teacher sees them; the with/without test used the search teacher, not Laya; no human playtest, so "felt like a team" was not measured. Correlation between focus fire and hero HP left (all 12 brain-level pairs negative, -0.17 to -0.57) is not proof of cause.
+
+
 ## 5. Limits and what is not proven
 - Opponents are scripted hero bots, not humans. Most settings have one training run. Run D has two, and they differ clearly on Level 3 (finding 9), so Level 3 differences of a few points between single runs are inside training noise. One set of evaluation seeds. Where intervals overlap, no difference is shown.
 - Level 3 is very hard against the strongest brains (teacher: 3.3% hero wins). It is beatable by a human against the default scripted brain (the author won one of two games, in round 21, using a doorway the monsters held). Balancing was not done.

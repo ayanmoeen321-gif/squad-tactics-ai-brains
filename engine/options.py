@@ -26,6 +26,10 @@ def effective_pos(unit, plans):
     return unit.pos
 
 
+# Set to False only for the teamwork test (eval/overkill_run.py). The game always uses True.
+OVERKILL_BLOCK = True
+
+
 def planned_damage(state, hero, plans):
     total = 0
     for p in plans:
@@ -81,7 +85,7 @@ def _attack_options(state, monster, plans, reach):
         hero = state.units.get(hid)
         if hero is None or not hero.alive:
             continue
-        if planned_damage(state, hero, plans) >= hero.hp:
+        if OVERKILL_BLOCK and planned_damage(state, hero, plans) >= hero.hp:
             continue
         tiles = [t for t in reach if _can_hit_from(state, monster, t, hero)]
         if tiles:

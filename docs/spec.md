@@ -970,3 +970,72 @@ Run D, normal vs reversed option order (`laya_b` vs `laya_rev`), held-out seeds 
 **Result (Level 4, 150 games, hero win %, 95% Wilson interval):** Kev-0.8B 2 epochs 43.3 [35.7, 51.3], 0 fallbacks, about 176 ms per decision (1,362 s for 150 games). Scripted on the same games 54.7 [46.7, 62.4], the same as in section 27. Reference from section 27, 33 and 31: Laya Run D 32.0 [25.1, 39.8], Run D second seed 34.7 [27.5, 42.6], Run F 49.3 [41.4, 57.3].
 
 **Reading:** the Kev interval overlaps scripted, both Run D runs and Run F, so Kev is not shown better than scripted and not shown different from Run D on Level 4. The point estimate lies between scripted and Run D. Limits: one run, one seed set, bots only, Kev not trained on Level 4 (training used Levels 1 to 3), only the 2-epoch model was tested. Kev is not playable in the game (the game server knows scripted, random and Laya). Results: private repo `AyanMoeen/squad-kev08-run-k1`, folder `eval_l4/`.
+## 36. Teamwork check (2026-11-30)
+
+**What:** the teamwork measures from section 4 (focus fire, flanking, protecting rates, and the payoff check) were counted for the first time. The code counted them from the start (`eval/runner.py`, fields `focus_fire_rounds`, `flanking_rounds`, `protecting_rounds`, `monster_rounds` in `games.jsonl`), but no results had been written up.
+
+**How:** `colab/teamwork_check_colab.ipynb`, one cell, T4 GPU. Run D from Hugging Face (`AyanMoeen/squad-laya-run-d`), repository commit 22c4bde, held-out seeds 0 to 49, 3 hero bots, 150 games per brain and level, Levels 2, 3, 4. Rates are pooled over monster rounds, with 95% intervals from resampling whole games. "Flanking" here means one hero attacked by melee monsters from 2 or more sides (the outcome), not the flank action.
+
+**Check:** hero win % matched the report exactly (scripted 80.7 / 24.7 / 54.7; always attack 84.7 / 33.3 / 55.3; teacher 57.3 / 3.3 / 20.0; Run D 59.3 / 13.3 / 32.0).
+
+Focus fire % [95% interval]:
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| scripted | 25.9 [23.0, 28.8] | 40.2 [37.2, 43.4] | 32.3 [29.6, 35.1] |
+| always attack | 28.4 [25.5, 31.0] | 35.3 [31.9, 38.8] | 38.4 [35.8, 41.2] |
+| lookahead2 (teacher) | 34.5 [31.9, 37.0] | 66.8 [64.4, 69.2] | 50.8 [48.2, 53.5] |
+| Laya Run D | 36.5 [34.7, 38.4] | 63.0 [61.1, 64.9] | 45.7 [43.3, 48.2] |
+
+Flanking % [95% interval]:
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| scripted | 0.3 [0.0, 0.6] | 5.3 [3.9, 6.9] | 2.9 [2.0, 4.0] |
+| always attack | 0.8 [0.1, 1.7] | 4.4 [3.1, 5.8] | 4.5 [3.2, 5.8] |
+| lookahead2 (teacher) | 0.1 [0.0, 0.2] | 23.2 [20.8, 25.7] | 10.2 [8.4, 12.1] |
+| Laya Run D | 0.1 [0.0, 0.2] | 23.0 [20.9, 25.4] | 7.9 [6.3, 9.5] |
+
+Protecting % [95% interval]:
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| scripted | 35.5 [33.0, 38.1] | 30.4 [27.5, 33.5] | 29.9 [26.7, 33.2] |
+| always attack | 35.1 [32.1, 38.1] | 28.5 [25.6, 31.5] | 38.2 [34.9, 41.5] |
+| lookahead2 (teacher) | 30.4 [28.5, 32.1] | 17.5 [14.9, 20.4] | 29.3 [27.1, 31.6] |
+| Laya Run D | 23.8 [21.9, 25.6] | 13.1 [10.9, 15.5] | 30.5 [28.2, 32.7] |
+
+**Payoff check** (Spearman correlation, focus fire rate per game against hero hit points left at the end; with about 150 games, a value between -0.16 and +0.16 is not different from zero):
+
+| Brain | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|
+| scripted | -0.17 | -0.47 | -0.48 |
+| always attack | -0.35 | -0.50 | -0.55 |
+| lookahead2 (teacher) | -0.42 | -0.31 | -0.57 |
+| Laya Run D | -0.41 | -0.36 | -0.55 |
+
+**Reading (by the rule: different only when the 95% intervals do not overlap):**
+- Run D and the teacher focus fire clearly more than scripted on Levels 3 and 4, and Run D also on Level 2. Run D and the teacher are not shown different in focus fire on any level (Level 4 intervals touch at 48.2).
+- Attacks from two sides: Run D and the teacher are clearly above scripted on Levels 3 and 4 (Level 4 Run D 7.9 against 2.9). Run D and the teacher are not shown different.
+- Protecting: Run D is clearly lower than the teacher on Level 2; not shown different on Levels 3 and 4.
+- Payoff: for all 12 brain and level pairs the correlation is negative, and 11 are beyond -0.16 (scripted Level 2, -0.17, is barely beyond it). More focus fire goes with fewer hero hit points left.
+
+**Not proven:** causation (a game the monsters are winning also has more focus fire; the reverse direction is possible). The rates are measured against hero bots, one seed set, one Run D training run. No human playtest, so "did the monsters feel like a team" was not measured. Run D was only checked on the first training run (the second training seed was not counted).
+
+### 36.1 Teamwork rates (150 games per cell, seeds 0 to 49)
+Focus fire % (L2/L3/L4): random 15.8/21.6/14.9; scripted 25.9/40.2/32.3; always attack 28.4/35.3/38.4; teacher 34.5/66.8/50.8; Run D 36.5/63.0/45.7.
+Two sides %: random 0.1/1.4/0.9; scripted 0.3/5.3/2.9; always attack 0.8/4.4/4.5; teacher 0.1/23.2/10.2; Run D 0.1/23.0/7.9.
+Protecting %: random 58.6/63.4/56.5; scripted 35.5/30.4/29.9; always attack 35.1/28.5/38.2; teacher 30.4/17.5/29.3; Run D 23.8/13.1/30.5.
+
+### 36.2 With and without plans (600 games per cell, seeds 0 to 199)
+Hero win %: teacher 55.3 [51.3,59.3] / 3.5 [2.3,5.3] / 22.7 [19.5,26.2]; teacher blind to plans (`brains/lookahead2_solo_brain.py`) 85.8 [82.8,88.4] / 9.7 [7.6,12.3] / 27.2 [23.8,30.9]. Clearly weaker on L2 and L3; L4 not shown.
+Focus fire teacher vs blind: 37.4 vs 33.4; 67.2 vs 57.0; 50.3 vs 46.1 (all clearly lower). Two sides L3 25.1 vs 19.3 (clearly lower); L2 0.1 vs 0.2 and L4 10.4 vs 10.2 same. Protect 29.3/17.7/29.9 vs 29.7/18.1/32.0.
+Scripted vs scripted_solo: 75.2/31.0/56.2 vs 79.3/31.2/54.0, not shown different.
+
+### 36.3 Overkill block (`OVERKILL_BLOCK` in engine/options.py, default True)
+ON vs OFF, hero win %: scripted L2 75.2 vs 78.5, L3 31.0 vs 35.8, L4 56.2 vs 58.5 (not shown); always attack L2 79.0 vs 81.3, L4 58.0 vs 52.8 (not shown), L3 32.8 [29.2,36.7] vs 22.0 [18.9,25.5] (clearly stronger monsters without the block).
+Hero alive after the blocked plans ran (eval/overkill_check.py): scripted L2 43.9% (487/1110), L3 48.6% (788/1620), L4 31.9% (354/1108); always attack 52.0% (422/811), 52.6% (931/1770), 44.4% (533/1200).
+
+### 36.4 Other trained models and correlations
+All seven trained models (Run D seed 2, Run F, Kev 2 epochs, Kev 4 epochs, Kev lr 1e-4, Kev 17k, Run D reversed options) show team rates like the teacher (L3 focus fire 56.0 to 62.4%). Spearman across all brains (hero win % vs focus fire): L4 -0.95 (n=8), L3 -0.59 (n=11), L2 -0.26 (n=11, not shown). Among trained models only: L3 +0.61 (n=7), L2 +0.58 (n=7), L4 -0.80 (n=4): not shown. The rates do not rank trained models.
+Not tested: human playtest; Laya with plans hidden (script `eval/laya_noplans.py`, see 36.5 if run).

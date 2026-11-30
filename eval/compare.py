@@ -20,6 +20,12 @@ def make_brain(name, seed, laya_agent=None):
         return ScriptedBrain()
     if name == "always_attack":
         return AlwaysAttackBrain()
+    if name == "lookahead2_solo":
+        from brains.lookahead2_solo_brain import Lookahead2SoloBrain
+        return Lookahead2SoloBrain()
+    if name == "scripted_solo":
+        from brains.scripted_solo_brain import ScriptedSoloBrain
+        return ScriptedSoloBrain()
     if name == "lookahead2":
         from brains.lookahead2_brain import Lookahead2Brain
         return Lookahead2Brain()
