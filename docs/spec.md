@@ -1038,4 +1038,10 @@ Hero alive after the blocked plans ran (eval/overkill_check.py): scripted L2 43.
 
 ### 36.4 Other trained models and correlations
 All seven trained models (Run D seed 2, Run F, Kev 2 epochs, Kev 4 epochs, Kev lr 1e-4, Kev 17k, Run D reversed options) show team rates like the teacher (L3 focus fire 56.0 to 62.4%). Spearman across all brains (hero win % vs focus fire): L4 -0.95 (n=8), L3 -0.59 (n=11), L2 -0.26 (n=11, not shown). Among trained models only: L3 +0.61 (n=7), L2 +0.58 (n=7), L4 -0.80 (n=4): not shown. The rates do not rank trained models.
-Not tested: human playtest; Laya with plans hidden (script `eval/laya_noplans.py`, see 36.5 if run).
+### 36.5 Laya Run D with the earlier plans hidden (sensitivity check)
+Script `eval/laya_noplans.py` sets `engine.view.HIDE_PLANS = True`: the "Earlier plans" block and the "also attacking" tags are removed from the text. Run D (first run) on Colab T4, seeds 0 to 49, 150 games per level, 0 fallbacks. Laya never saw text without plans in training, so a drop shows it uses the information, but the input also changes: not a clean test. The scripted rows in the same run equal the normal run (80.7 / 24.7 / 54.7), so the switch only changes the text.
+Hero win % (L2/L3/L4): hidden 89.3 [83.4,93.3] / 11.3 [7.2,17.4] / 45.3 [37.6,53.3]; normal 59.3 [51.3,66.9] / 13.3 [8.8,19.7] / 32.0 [25.1,39.8]. Clearly weaker monsters without plans on L2; L3 and L4 not shown.
+Focus fire % hidden: 31.5 [29.7,33.1] / 58.5 [56.3,60.6] / 43.0 [40.8,45.3] against normal 36.5 [34.7,38.4] / 63.0 [61.1,64.9] / 45.7 [43.3,48.2]: clearly lower on L2 and L3, not shown on L4.
+Two sides % hidden: 0.0 / 20.7 [18.3,23.1] / 6.1 [4.8,7.4] (normal 0.1 / 23.0 / 7.9). Protect % hidden: 27.1 / 12.4 / 27.5 (normal 23.8 / 13.1 / 30.5).
+In the sanity print the sampled monster had no teammate attacking its target, so "also attacking" was absent in both settings; the "Earlier plans" block was removed as intended.
+Not tested: human playtest.
