@@ -1,4 +1,4 @@
-# Squad Tactics vs. a Team of Fast AI Brains: project report (DRAFT, 2026-11-27)
+# Squad Tactics vs. a Team of Fast AI Brains: project report (2026-11-30)
 
 ## 1. What this is
 A turn-based tactics game in the browser. The player controls 3 heroes (Tank, Archer, Healer). Up to 10 monsters fight as a team: they plan one by one, each seeing the earlier plans, and the plans are shown before they play out. Code does all the thinking (distances, line of sight, legal moves, damage, tile choice). A small open "System 1" model only picks one option from a short legal list for each monster. The goal was a playable, fun game plus a fair comparison of monster brains.
@@ -67,4 +67,4 @@ Held-out games: seeds 0 to 49, 3 hero bots, shuffled starts, 150 games per level
 - No second DAgger round: Run F did not reach its pass line, so no further training was done.
 
 ## 7. Where everything is
-README (how to play and run), `docs/spec.md` (every decision and result, sections 1 to 33), the code in the repository, tests (`pytest`).
+README (how to play and run), `docs/spec.md` (every decision and result, sections 1 to 35), the code in the repository, tests (`pytest`). The trained Run D model is public at huggingface.co/AyanMoeen/squad-laya-run-d, and the README explains how to run it with the Laya brain. The training and evaluation notebooks are in colab/.
