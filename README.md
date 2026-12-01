@@ -8,6 +8,19 @@ A turn-based tactics game that runs in your browser. The monsters don't just run
 
 ![A Level 2 game: the board, the monsters' plans and the battle log](docs/images/game.png)
 
+<!-- materials:start -->
+## Project materials
+
+| What | Open |
+|---|---|
+| Demo video (monsters played by the Laya model) | [Watch on Google Drive](https://drive.google.com/file/d/1Eucb4kN2XewlsCojOBeU3BqLdgLnUnWF/view?usp=sharing) |
+| Project report | [PDF](docs/report.pdf) / [Markdown](docs/report.md) |
+| Project presentation | [PDF](docs/presentation.pdf) / [PowerPoint](docs/presentation.pptx) |
+| Project proposal | [PDF](docs/Project%20Proposal%20Squad%20Tactics.pdf) |
+| Full specification (every decision and result) | [docs/spec.md](docs/spec.md) |
+| Trained Laya model (Run D) | [Hugging Face](https://huggingface.co/AyanMoeen/squad-laya-run-d) |
+<!-- materials:end -->
+
 ## 🎮 How a round works
 
 1. **The monsters plan.** Red badges show how much damage each hero is about to take, monsters that will attack get a red outline, and every monster that will move has a matching colored square where it will end up. Hover a monster to see its arrow, or turn on the **Arrows** switch to see them all.
