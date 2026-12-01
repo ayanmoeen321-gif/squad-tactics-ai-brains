@@ -21,6 +21,39 @@ A turn-based tactics game that runs in your browser. The monsters don't just run
 | Trained Laya model (Run D) | [Hugging Face](https://huggingface.co/AyanMoeen/squad-laya-run-d) |
 <!-- materials:end -->
 
+<!-- scripts:start -->
+## Training and evaluation scripts
+
+Models were fine-tuned on free cloud GPUs (Google Colab and Kaggle, Tesla T4). The generated training data files are not committed; `eval/make_laya_data.py` regenerates them.
+
+**Notebooks** (`colab/`)
+
+- [`kev_run_e_1epoch_colab.ipynb`](colab/kev_run_e_1epoch_colab.ipynb): Kev-0.8B fine-tuning: 1 epoch over 17,007 rows
+- [`kev_run_k2_lr1e4_colab.ipynb`](colab/kev_run_k2_lr1e4_colab.ipynb): Kev-0.8B fine-tuning with learning rate 1e-4
+- [`kev_squad_finetuning.ipynb`](colab/kev_squad_finetuning.ipynb): Kev-0.8B fine-tuning (main notebook)
+- [`laya_runs_c_d_e_kaggle.ipynb`](colab/laya_runs_c_d_e_kaggle.ipynb): Laya fine-tuning: Runs C, D and E (Kaggle T4)
+- [`laya_runs_f_and_d_seed2_colab.ipynb`](colab/laya_runs_f_and_d_seed2_colab.ipynb): Laya fine-tuning: Run F (DAgger data) and the second Run D training seed
+- [`teamwork_check_colab.ipynb`](colab/teamwork_check_colab.ipynb): Teamwork rates: Run D, teacher, scripted and the other brains
+- [`teamwork_models_colab.ipynb`](colab/teamwork_models_colab.ipynb): Teamwork rates for the other trained models
+- [`teamwork_noplans_colab.ipynb`](colab/teamwork_noplans_colab.ipynb): Teamwork test: Laya Run D with the earlier plans hidden
+
+**Key scripts**
+
+- [`eval/make_laya_data.py`](eval/make_laya_data.py): generates the training data (the teacher labels game states)
+- [`eval/compare.py`](eval/compare.py): plays the fair comparison: same seeds, hero bots and levels for every brain
+- [`eval/laya_noplans.py`](eval/laya_noplans.py): runs the comparison with the earlier plans hidden from the text
+
+**Folders**
+
+- [`colab/`](colab/): notebooks for training and for the big evaluation runs
+- [`eval/`](eval/): evaluation, data generation and teamwork scripts
+- [`brains/`](brains/): the monster brains: random, always attack, scripted, the teacher, Laya, Kev
+- [`engine/`](engine/): the game rules, the legal options and the text the models read
+- [`tests/`](tests/): automatic tests (run with `python -m pytest`)
+
+Full details of every run and setting are in [docs/spec.md](docs/spec.md).
+<!-- scripts:end -->
+
 ## 🎮 How a round works
 
 1. **The monsters plan.** Red badges show how much damage each hero is about to take, monsters that will attack get a red outline, and every monster that will move has a matching colored square where it will end up. Hover a monster to see its arrow, or turn on the **Arrows** switch to see them all.
